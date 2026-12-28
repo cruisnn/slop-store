@@ -1,0 +1,13 @@
+{
+  "name": "SLOP STORE",
+  "short_name": "Slop Store",
+  "description": "Freshly Vibe-Coded. Surprisingly Good.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#06080f",
+  "theme_color": "#06080f",
+  "icons": [
+    { "src": "./assets/brand/icon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

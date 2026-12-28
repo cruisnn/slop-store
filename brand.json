@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "name": "SLOP STORE",
+  "tagline": "Freshly Vibe-Coded. Surprisingly Good.",
+  "subline": "Flip living 3D web worlds · Try free in 30s · Creators keep 85%+",
+  "accentPrimary": "#b8ff2c",
+  "accentSecondary": "#ff2e93",
+  "accentCyan": "#00f5d4",
+  "bgBase": "#06080f",
+  "feeHeadline": "8% + Stripe at cost (vs 30% Apple tax)",
+  "feedbackUrl": "",
+  "introPath": "./assets/brand/snap.svg",
+  "iconPath": "./assets/brand/icon.svg",
+  "logoPath": "./assets/brand/logo.svg",
+  "sharePath": "./assets/brand/share.png"
+}

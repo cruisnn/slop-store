@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Synth Drift — Polyphonic Browser Synth</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/brand/icon.svg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 50% 25%, #2b1047, #080412 72%);
+    color: #f5ecff; font-family: system-ui, sans-serif; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; padding: 24px;
+  }
+  h1 { font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: #e879f9; }
+  .sub { font-size: 12px; opacity: 0.72; font-family: ui-monospace, monospace; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(232,121,249,0.35);
+    background: rgba(255,255,255,0.06); color: #f5ecff; cursor: pointer; font-weight: 700; font-size: 12px;
+  }
+  .chip.active { background: #c084fc; color: #090414; border-color: #c084fc; }
+  .pads {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 118px)); gap: 10px; width: 100%; max-width: 510px;
+  }
+  .pad {
+    aspect-ratio: 1.25; border-radius: 14px; border: 1px solid rgba(244,114,182,0.38);
+    background: linear-gradient(155deg, rgba(192,132,252,0.18), rgba(24,10,44,0.88));
+    color: #fff; font-weight: 800; font-family: ui-monospace, monospace; font-size: 13px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+  }
+  .pad:active, .pad.lit {
+    transform: scale(0.94); background: linear-gradient(145deg, #c084fc, #f472b6); color: #0b0518;
+    box-shadow: 0 0 26px rgba(244,114,182,0.65);
+  }
+  .pad small { font-size: 10px; opacity: 0.7; }
+  canvas { width: 100%; max-width: 510px; height: clamp(112px, 23vh, 210px); border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(6,3,14,0.75); }
+</style>
+</head>
+<body>
+  <h1>Synth Drift</h1>
+  <div class="sub">Tap a pad or press A–K. Watch each note draw its own wave.</div>
+  <div class="controls">
+    <button class="chip active" data-wave="sawtooth">SAW</button>
+    <button class="chip" data-wave="triangle">TRIANGLE</button>
+    <button class="chip" data-wave="sine">SINE</button>
+    <button class="chip" id="arpBtn">ARP: OFF</button>
+  </div>
+  <canvas id="scope" aria-label="Live waveform" width="960" height="360"></canvas>
+  <div class="pads" id="pads"></div>
+<script>
+const NOTES = [
+  ['C4','A',261.63],['D4','S',293.66],['F4','D',349.23],['G4','F',392.00],
+  ['A4','G',440.00],['C5','H',523.25],['D5','J',587.33],['G5','K',783.99],
+];
+let actx = null, analyser = null, wave = 'sawtooth', arpOn = false, arpTimer = null, arpIdx = 0;
+
+function ensureAudio() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume();
+}
+
+function trigger(freq, idx) {
+  ensureAudio();
+  const osc = actx.createOscillator();
+  const filter = actx.createBiquadFilter();
+  const gain = actx.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(freq, actx.currentTime);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(2400, actx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(420, actx.currentTime + 0.42);
+  gain.gain.setValueAtTime(0.18, actx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.45);
+  osc.connect(filter); filter.connect(gain); gain.connect(analyser);
+  osc.start(); osc.stop(actx.currentTime + 0.46);
+  hue = 265 + idx * 14;
+  lastNote = performance.now();
+  if (!drawing) draw();
+  const el = document.querySelectorAll('.pad')[idx];
+  if (el) { el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 160); }
+}
+
+const padsEl = document.getElementById('pads');
+NOTES.forEach(([name, key, freq], i) => {
+  const b = document.createElement('button');
+  b.className = 'pad';
+  b.innerHTML = `<span>${name}</span><small>Key ${key}</small>`;
+  b.addEventListener('pointerdown', () => trigger(freq, i));
+  b.addEventListener('click', e => { if (e.detail === 0) trigger(freq, i); });
+  padsEl.appendChild(b);
+});
+
+document.querySelectorAll('[data-wave]').forEach(btn => {
+  btn.onclick = () => {
+    wave = btn.dataset.wave;
+    document.querySelectorAll('[data-wave]').forEach(x => x.classList.toggle('active', x === btn));
+  };
+});
+
+document.getElementById('arpBtn').onclick = (e) => {
+  arpOn = !arpOn;
+  e.target.classList.toggle('active', arpOn);
+  e.target.textContent = `ARP: ${arpOn ? 'ON' : 'OFF'}`;
+  clearInterval(arpTimer);
+  if (arpOn) {
+    ensureAudio();
+    arpTimer = setInterval(() => {
+      const i = arpIdx % NOTES.length;
+      trigger(NOTES[i][2], i);
+      arpIdx++;
+    }, 180);
+  }
+};
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toUpperCase();
+  const idx = NOTES.findIndex(n => n[1] === k);
+  if (idx >= 0) trigger(NOTES[idx][2], idx);
+});
+
+const sc = document.getElementById('scope'), sctx = sc.getContext('2d');
+const samples = new Float32Array(256);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let lastNote = -Infinity, hue = 265, drawing = false;
+
+function draw() {
+  const { width, height } = sc;
+  drawing = performance.now() - lastNote < 900;
+  if (drawing) requestAnimationFrame(draw);
+  sctx.fillStyle = '#10071e';
+  sctx.fillRect(0, 0, width, height);
+  if (drawing) analyser.getFloatTimeDomainData(samples);
+  else samples.fill(0);
+  // The same analyser drives the central trace and the softer offset traces.
+  const depth = reduced.matches ? 0 : 10;
+  for (let layer = depth; layer >= 0; layer--) {
+    sctx.strokeStyle = `hsla(${hue + layer * 4}, 96%, 78%, ${1-layer*.074})`;
+    sctx.lineWidth = layer ? 2 : 4;
+    sctx.beginPath();
+    for (let i = 0; i < samples.length; i++) {
+      const x = i / (samples.length - 1);
+      const taper = Math.sin(x * Math.PI);
+      const offset = layer * .016 * Math.sin(x * Math.PI * 4 - 1);
+      const signal = Math.tanh(samples[i] * 5) * (.43 - .018 * layer);
+      sctx.lineTo(x * width, height * (.5 + taper * (signal + offset)));
+    }
+    sctx.stroke();
+  }
+}
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: SAMEORIGIN
+
+/vendor/*.js
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=31536000, immutable
+
+/apps.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=60
+
+/brand.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=60
+
+/assets/brand/*
+  Cache-Control: public, no-cache
+
+/site.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, no-cache

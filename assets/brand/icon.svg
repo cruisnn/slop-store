@@ -1,0 +1,25 @@
+<svg id="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="64" height="64" role="img" aria-label="SLOP STORE">
+  <defs>
+    <linearGradient id="snapA" x2=".75" y2="1"><stop stop-color="#72ffef"/><stop offset=".58" stop-color="#00e8dc"/><stop offset="1" stop-color="#008eaf"/></linearGradient>
+    <linearGradient id="snapB" x1=".2" y1="0" x2=".65" y2="1"><stop stop-color="#5354fb"/><stop offset=".53" stop-color="#ae48ff"/><stop offset="1" stop-color="#ff2987"/></linearGradient>
+    <linearGradient id="snapL" x1=".12" y1="0" x2=".42" y2="1"><stop stop-color="#f1ff98"/><stop offset=".52" stop-color="#b8ff2c"/><stop offset="1" stop-color="#39f99c"/></linearGradient>
+  </defs>
+  <g class="snBody" stroke="#06080f" stroke-linejoin="round" stroke-width="5">
+    <g class="snL">
+      <path fill="#0094ae" d="M31 64L100 30V99Z"/>
+      <path fill="url(#snapA)" d="M31 64 100 98V119C100 125 94 121 89 119C74 113 75 139 89 142C94 143 100 138 100 144V176L37 145Q31 142 31 135Z"/>
+      <path stroke="none" fill="#7afff0" d="M36 132L95 161V169L40 142Q36 140 36 136Z"/>
+    </g>
+    <g class="snR">
+      <path fill="#847aff" d="M100 30 169 64 100 99Z"/>
+      <path fill="url(#snapB)" d="M169 64 100 98V119C100 125 94 121 89 119C74 113 75 139 89 142C94 143 100 138 100 144V176L163 145Q169 142 169 135Z"/>
+      <path stroke="none" fill="#ff69bc" d="M164 132L105 161V169L160 142Q164 140 164 136Z"/>
+    </g>
+    <g class="snTop">
+      <path class="snDrip" fill="#79ff50" d="M28 59L100 89L172 59V79Q172 85 162 89C154 93 152 93 152 128C152 144 131 144 131 128C131 103 125 105 119 107Q101 118 91 113L80 108C73 104 71 101 71 135C71 153 49 153 49 135C49 92 45 92 38 89Q28 85 28 79Z"/>
+      <path fill="url(#snapL)" d="M33 52 91 23Q100 19 109 23L167 52Q180 59 167 67L109 96Q100 100 91 96L33 67Q20 59 33 52Z"/>
+      <path class="snGlint" fill="none" stroke="#fffed1" stroke-width="6" stroke-linecap="round" d="M49 57 90 36Q99 31 106 35"/>
+      <ellipse fill="#fffed1" stroke="none" cx="116" cy="40" rx="4" ry="3"/>
+    </g>
+  </g>
+</svg>

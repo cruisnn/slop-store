@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06080f">
+  <title>SLOP STORE — Freshly Vibe-Coded. Surprisingly Good.</title>
+  <meta name="description" content="Freshly Vibe-Coded. Surprisingly Good.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SLOP STORE">
+  <meta property="og:description" content="Freshly Vibe-Coded. Surprisingly Good.">
+  <meta property="og:image" content="https://cruisnn.github.io/slop-store/assets/brand/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SLOP STORE. Freshly Vibe-Coded. Surprisingly Good.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://cruisnn.github.io/slop-store/assets/brand/share.png">
+  <meta name="twitter:image:alt" content="SLOP STORE. Freshly Vibe-Coded. Surprisingly Good.">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/brand/icon.svg">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="stylesheet" href="./css/store.css">
+  <script type="module" src="./js/ui.js"></script>
+</head>
+<body>
+  <div id="shop">
+    <header class="bar">
+      <h1>
+        <img id="brandMark" src="./assets/brand/snap.svg" alt="" width="64" height="64">
+        <img id="brand" src="./assets/brand/logo.svg" alt="SLOP STORE" width="342" height="64">
+        <svg class="brand-line" viewBox="0 0 347 23" role="presentation">
+          <text id="brandTagline" y="17" textLength="347" lengthAdjust="spacingAndGlyphs">Freshly Vibe-Coded. Surprisingly Good.</text>
+        </svg>
+      </h1>
+      <nav aria-label="Store view">
+        <button id="explore">Explore</button>
+        <button id="index">Search</button>
+      </nav>
+      <button id="submitApp">+ Submit App</button>
+      <button id="shareBtn" title="Copy a link to this card or the store">Share</button>
+      <a id="feedback" target="_blank" rel="noopener noreferrer" hidden>Feedback ↗</a>
+      <button class="primary" id="bundle">
+        Bundle <b id="count">0</b>
+      </button>
+    </header>
+
+    <main>
+      <section id="stage" aria-label="Explore apps">
+        <div id="deck">
+          <div id="cards"></div>
+        </div>
+
+        <div class="pager">
+          <button id="prev" aria-label="Previous app">←</button>
+          <span id="position" aria-live="polite"></span>
+          <button id="next" aria-label="Next app">→</button>
+        </div>
+
+        <small id="hint">
+          Drag or use ← → to browse · Space for details
+        </small>
+
+        <details id="manifest" hidden>
+          <summary>store.manifest.json</summary>
+          <pre id="json"></pre>
+          <button id="copy">Copy JSON</button>
+        </details>
+      </section>
+
+      <section id="directory" hidden aria-label="App index">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search apps and builders"
+          aria-label="Search apps and builders"
+        >
+        <div id="filters" role="group" aria-label="Categories"></div>
+        <div id="results"></div>
+      </section>
+    </main>
+  </div>
+
+  <section id="player" hidden aria-label="Live app">
+    <div class="bar">
+      <button id="back">← Back to store</button>
+      <strong id="appTitle"></strong>
+      <span id="origin" class="pill"></span>
+      <a id="external" target="_blank" rel="noopener noreferrer">
+        Open Top-Level ↗
+      </a>
+      <button class="primary" id="add"></button>
+    </div>
+
+    <iframe
+      id="sandboxFrame"
+      title="Live app"
+      sandbox="allow-scripts allow-forms allow-pointer-lock"
+      allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; usb 'none'"
+      referrerpolicy="no-referrer"
+    ></iframe>
+  </section>
+
+  <dialog id="drawer" aria-labelledby="heading">
+    <div class="bar">
+        <h2 id="heading"></h2>
+      <button id="close" aria-label="Close">×</button>
+    </div>
+
+    <div id="cart"></div>
+
+    <form id="submission">
+      <label>
+        App name
+        <input name="name" maxlength="48" required>
+      </label>
+
+      <label>Your name or team
+        <input name="makerName" maxlength="36" required>
+      </label>
+
+      <label>Why did you build it?
+        <input name="makerLine" maxlength="115" placeholder="One sentence in your own words" required>
+      </label>
+
+      <label>Profile picture or logo
+        <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <label>Cover artwork
+        <input type="file" name="artwork" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <p>Optional images stay in this tab. They aren’t uploaded or included in the exported JSON.</p>
+      <label>Card accent
+        <input name="accent" type="color" value="#b8ff2c">
+      </label>
+      <label>Cover interaction
+        <select name="previewStyle">
+          <option value="tilt">Tilt with the pointer</option>
+          <option value="still">Still image</option>
+          <option value="webgl-fluid">Trailing ink</option>
+        </select>
+      </label>
+
+      <label>
+        Live URL or GitHub repo URL
+        <input type="url" name="url" placeholder="https://" required>
+      </label>
+
+      <label>
+        Category
+        <select name="category"></select>
+      </label>
+
+      <label id="priceLabel">Price USD<input
+        name="price"
+        type="number"
+        min="0"
+        step=".01"
+        required
+      ></label>
+
+      <label>
+        One-line pitch
+        <input name="pitch" maxlength="120" required>
+      </label>
+
+      <p>
+        Preview locally in this tab. GitHub links open the repository.
+        Live sites must allow embedding.
+      </p>
+
+      <button class="primary">Preview your card</button>
+    </form>
+  </dialog>
+
+  <noscript>Enable JavaScript to browse apps.</noscript>
+</body>
+</html>

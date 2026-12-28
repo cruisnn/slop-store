@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 342 64" width="342" height="64" role="img" aria-label="SLOP STORE">
+  <rect width="342" height="64" rx="15" fill="#06080f"/>
+  <svg id="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="64" height="64" role="img" aria-label="SLOP STORE">
+  <defs>
+    <linearGradient id="snapA" x2=".75" y2="1"><stop stop-color="#72ffef"/><stop offset=".58" stop-color="#00e8dc"/><stop offset="1" stop-color="#008eaf"/></linearGradient>
+    <linearGradient id="snapB" x1=".2" y1="0" x2=".65" y2="1"><stop stop-color="#5354fb"/><stop offset=".53" stop-color="#ae48ff"/><stop offset="1" stop-color="#ff2987"/></linearGradient>
+    <linearGradient id="snapL" x1=".12" y1="0" x2=".42" y2="1"><stop stop-color="#f1ff98"/><stop offset=".52" stop-color="#b8ff2c"/><stop offset="1" stop-color="#39f99c"/></linearGradient>
+  </defs>
+  <g class="snBody" stroke="#06080f" stroke-linejoin="round" stroke-width="5">
+    <g class="snL">
+      <path fill="#0094ae" d="M31 64L100 30V99Z"/>
+      <path fill="url(#snapA)" d="M31 64 100 98V119C100 125 94 121 89 119C74 113 75 139 89 142C94 143 100 138 100 144V176L37 145Q31 142 31 135Z"/>
+      <path stroke="none" fill="#7afff0" d="M36 132L95 161V169L40 142Q36 140 36 136Z"/>
+    </g>
+    <g class="snR">
+      <path fill="#847aff" d="M100 30 169 64 100 99Z"/>
+      <path fill="url(#snapB)" d="M169 64 100 98V119C100 125 94 121 89 119C74 113 75 139 89 142C94 143 100 138 100 144V176L163 145Q169 142 169 135Z"/>
+      <path stroke="none" fill="#ff69bc" d="M164 132L105 161V169L160 142Q164 140 164 136Z"/>
+    </g>
+    <g class="snTop">
+      <path class="snDrip" fill="#79ff50" d="M28 59L100 89L172 59V79Q172 85 162 89C154 93 152 93 152 128C152 144 131 144 131 128C131 103 125 105 119 107Q101 118 91 113L80 108C73 104 71 101 71 135C71 153 49 153 49 135C49 92 45 92 38 89Q28 85 28 79Z"/>
+      <path fill="url(#snapL)" d="M33 52 91 23Q100 19 109 23L167 52Q180 59 167 67L109 96Q100 100 91 96L33 67Q20 59 33 52Z"/>
+      <path class="snGlint" fill="none" stroke="#fffed1" stroke-width="6" stroke-linecap="round" d="M49 57 90 36Q99 31 106 35"/>
+      <ellipse fill="#fffed1" stroke="none" cx="116" cy="40" rx="4" ry="3"/>
+    </g>
+  </g>
+</svg>
+  <defs>
+    <path id="T" d="M0 0h26v7h-9v23H9V7H0Z"/>
+    <path id="E" d="M0 0h23v7H8v4.8h13v6.4H8V23h15v7H0Z"/>
+    <path id="S" d="M25.5 9.5h-8C17 7 15.7 6 12.8 6 10.1 6 9 7 9 8.4c0 1.6 1.4 2.1 6.7 3.1C23.2 13 26 15.8 26 21c0 6.3-5.3 9.6-13.1 9.6C5 30.6 0 27.4 0 20h8.2c.3 2.8 1.9 4 5.1 4 2.8 0 4.3-.9 4.3-2.5 0-1.4-1.1-2.1-6.9-3.3C3.5 16.8.8 14 .8 9c0-5.8 4.7-9.6 12.1-9.6 7.7 0 12.1 3.6 12.6 10.1Z"/>
+    <path id="O" fill-rule="evenodd" d="M15-.6C24.5-.6 30 5.2 30 15s-5.5 15.6-15 15.6S0 24.8 0 15 5.5-.6 15-.6Zm0 7.1C10.5 6.5 8.5 9.5 8.5 15s2 8.5 6.5 8.5 6.5-3 6.5-8.5-2-8.5-6.5-8.5Z"/>
+  </defs>
+  <g fill="#f5f6fa" transform="translate(73 17)">
+    <g fill="#b8ff2c">
+      <use xlink:href="#S" x="0"/>
+      <path transform="translate(28)" d="M0 0h8v23h14v7H0Z"/>
+      <use xlink:href="#O" x="51"/>
+      <path transform="translate(83)" fill-rule="evenodd" d="M0 0h14Q26 0 26 10.6T14 21H8v9H0Zm8 7v7h5.4Q18 14 18 10.5T13.4 7Z"/>
+    </g>
+    <use xlink:href="#S" x="119"/>
+    <use xlink:href="#T" x="146"/>
+    <use xlink:href="#O" x="173"/>
+    <path transform="translate(205)" fill-rule="evenodd" d="M0 0h14Q26 0 26 10.2q0 6.1-5.5 8.7L27 30h-9.3l-5.5-10H8v10H0Zm8 7v6.4h5.7Q18 13.4 18 10.2T13.7 7Z"/>
+    <use xlink:href="#E" x="234"/>
+  </g>
+</svg>

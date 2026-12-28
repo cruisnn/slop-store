@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Two puzzle pieces snap together as lime goo pours over both sides">
+  <defs>
+    <linearGradient id="snapA" x2=".75" y2="1"><stop stop-color="#72ffef"/><stop offset=".58" stop-color="#00e8dc"/><stop offset="1" stop-color="#008eaf"/></linearGradient>
+    <linearGradient id="snapB" x1=".2" y1="0" x2=".65" y2="1"><stop stop-color="#5354fb"/><stop offset=".53" stop-color="#ae48ff"/><stop offset="1" stop-color="#ff2987"/></linearGradient>
+    <linearGradient id="snapL" x1=".12" y1="0" x2=".42" y2="1"><stop stop-color="#f1ff98"/><stop offset=".52" stop-color="#b8ff2c"/><stop offset="1" stop-color="#39f99c"/></linearGradient>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      .snL,.snR,.snTop,.snStream,.snDrip,.snSplash,.snBody,.snGlint {animation:2.65s cubic-bezier(.32,0,.32,1) both;transform-origin:100px 100px}
+      .snL {animation-name:snLeft}
+      .snR {animation-name:snRight}
+      .snTop {animation-name:snSpread;transform-origin:100px 60px}
+      .snStream {animation-name:snPour;transform-origin:100px 60px}
+      .snBody {animation-name:snBounce;transform-origin:100px 175px}
+      .snSplash {animation-name:snFlick;transform-origin:100px 56px}
+      .snGlint {animation-name:snLight}
+      @supports (d:path("M0 0")) { .snDrip {animation-name:snFlow} }
+    }
+    @keyframes snLeft {0% {transform:translate(-90px,24px) rotate(-24deg);opacity:0}9% {opacity:1}17% {transform:translate(1px,0)}21% {transform:translate(-3px,0)}26%,100% {transform:none}}
+    @keyframes snRight {0% {transform:translate(90px,-24px) rotate(24deg);opacity:0}9% {opacity:1}17% {transform:translate(-1px,0)}21% {transform:translate(3px,0)}26%,100% {transform:none}}
+    @keyframes snPour {
+      0%,17% {transform:translate(-12px,-92px) scale(.64,1);opacity:0}
+      21% {opacity:1}
+      30% {transform:translate(-4px,0) scale(.83,1)}
+      40% {transform:translate(3px,4px) scale(1.16,1)}
+      52% {transform:translate(-4px,2px) scale(.95,1)}
+      63% {transform:translate(5px,0) scale(.74,1)}
+      71% {transform:translate(6px,0) scale(.36,.72);opacity:1}
+      77%,100% {transform:translate(5px,2px) scale(.06,.04);opacity:0}
+    }
+    @keyframes snSpread {0%,28% {transform:scale(.01);opacity:0}30% {opacity:1;transform:scale(.18,.13)}41% {transform:scale(.68,.63)}53% {transform:scale(1.02,.99)}65%,100% {transform:none}}
+    @keyframes snBounce {0%,29% {transform:none}35% {transform:scale(1.035,.955)}44% {transform:scale(.99,1.02)}54%,100% {transform:none}}
+    @keyframes snLight {0%,42% {opacity:0}70%,100% {opacity:1}}
+    @keyframes snFlick {0%,32% {transform:scale(.2);opacity:0}40% {opacity:1}53%,100% {transform:translateY(-9px) scale(1.18);opacity:0}}
+    @keyframes snFlow {
+      0%,43% { d:path("M28 59L100 89L172 59V60Q172 66 162 70C154 74 152 74 152 73C152 89 131 89 131 73C131 84 125 86 119 90Q101 101 91 96L80 91C73 87 71 82 71 74C71 92 49 92 49 74C49 73 45 73 38 70Q28 66 28 60Z") }
+      54% { d:path("M28 59L100 89L172 59V67Q172 73 162 77C154 81 152 81 152 82C152 98 131 98 131 82C131 91 125 93 119 96Q101 107 91 102L80 97C73 93 71 89 71 90C71 108 49 108 49 90C49 80 45 80 38 77Q28 73 28 67Z") }
+      67% { d:path("M28 59L100 89L172 59V74Q172 80 162 84C154 88 152 88 152 96C152 112 131 112 131 96C131 98 125 100 119 103Q101 114 91 109L80 104C73 100 71 96 71 126C71 144 49 144 49 126C49 87 45 87 38 84Q28 80 28 74Z") }
+      77% { d:path("M28 59L100 89L172 59V80Q172 86 162 90C154 94 152 94 152 121C152 137 131 137 131 121C131 104 125 106 119 108Q101 119 91 114L80 109C73 105 71 102 71 141C71 159 49 159 49 141C49 93 45 93 38 90Q28 86 28 80Z") }
+      87% { d:path("M28 59L100 89L172 59V79Q172 85 162 89C154 93 152 93 152 135C152 151 131 151 131 135C131 103 125 105 119 107Q101 118 91 113L80 108C73 104 71 101 71 134C71 152 49 152 49 134C49 92 45 92 38 89Q28 85 28 79Z") }
+      100% { d:path("M28 59L100 89L172 59V79Q172 85 162 89C154 93 152 93 152 128C152 144 131 144 131 128C131 103 125 105 119 107Q101 118 91 113L80 108C73 104 71 101 71 135C71 153 49 153 49 135C49 92 45 92 38 89Q28 85 28 79Z") }
+    }
+  </style>
+  <g class="snBody" stroke="#06080f" stroke-linejoin="round" stroke-width="5">
+    <g class="snL">
+      <path fill="#0094ae" d="M31 64L100 30V99Z"/>
+      <path fill="url(#snapA)" d="M31 64 100 98V119C100 125 94 121 89 119C74 113 75 139 89 142C94 143 100 138 100 144V176L37 145Q31 142 31 135Z"/>
+      <path stroke="none" fill="#7afff0" d="M36 132L95 161V169L40 142Q36 140 36 136Z"/>
+    </g>
+    <g class="snR">
+      <path fill="#847aff" d="M100 30 169 64 100 99Z"/>
+      <path fill="url(#snapB)" d="M169 64 100 98V119C100 125 94 121 89 119C74 113 75 139 89 142C94 143 100 138 100 144V176L163 145Q169 142 169 135Z"/>
+      <path stroke="none" fill="#ff69bc" d="M164 132L105 161V169L160 142Q164 140 164 136Z"/>
+    </g>
+    <g class="snTop">
+      <path class="snDrip" fill="#79ff50" d="M28 59L100 89L172 59V79Q172 85 162 89C154 93 152 93 152 128C152 144 131 144 131 128C131 103 125 105 119 107Q101 118 91 113L80 108C73 104 71 101 71 135C71 153 49 153 49 135C49 92 45 92 38 89Q28 85 28 79Z"/>
+      <path fill="url(#snapL)" d="M33 52 91 23Q100 19 109 23L167 52Q180 59 167 67L109 96Q100 100 91 96L33 67Q20 59 33 52Z"/>
+      <path class="snGlint" fill="none" stroke="#fffed1" stroke-width="6" stroke-linecap="round" d="M49 57 90 36Q99 31 106 35"/>
+      <ellipse fill="#fffed1" stroke="none" cx="116" cy="40" rx="4" ry="3"/>
+    </g>
+  </g>
+  <g class="snStream" opacity="0">
+    <path fill="#caff48" d="M83 -40C73 -2 99 18 81 45C71 61 81 70 101 70C122 70 130 59 118 46C103 27 128 4 117 -40Z"/>
+    <path fill="#faffbc" d="M89 -32C86 6 100 9 91 39Q90 47 96 40C107 14 92 -7 97 -32Z"/>
+    <ellipse cx="90" cy="52" rx="3" ry="5" fill="#faffbc"/>
+  </g>
+  <g opacity="0" class="snSplash" fill="#caff54"><ellipse cx="41" cy="36" rx="5" ry="9" transform="rotate(-40 41 36)"/><circle cx="56" cy="21" r="4"/><ellipse cx="155" cy="29" rx="5" ry="10" transform="rotate(35 155 29)"/></g>
+</svg>
