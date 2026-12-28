@@ -31,7 +31,7 @@ function ink(canvas) {
   }
 
   let px, py;
-  return (x, y, time, strength) => {
+  return (x, y, time, strength, palette) => {
     x *= w;
     y *= h;
     const dx = clamp(x - (px ?? x), -10, 10);
@@ -84,9 +84,10 @@ function ink(canvas) {
     advect(pink, .955);
     for (let i=0; i<blue.length; i++) {
       const b = blue[i], p = pink[i], k = i*4;
-      pixels.data[k] = 300*Math.sqrt(p) + 28*b;
-      pixels.data[k+1] = 300*Math.sqrt(b) + 12*p;
-      pixels.data[k+2] = 245 + b*10;
+      const cool = 300*Math.sqrt(b), warm = 300*Math.sqrt(p);
+      pixels.data[k] = palette === 'Ember' ? 255 : palette === 'Jade' ? warm*.8 : warm + 28*b;
+      pixels.data[k+1] = palette === 'Ember' ? 44+cool*.8 : palette === 'Jade' ? 255 : cool + 12*p;
+      pixels.data[k+2] = palette === 'Ember' ? warm*.4 : palette === 'Jade' ? 70+cool : 245 + b*10;
       pixels.data[k+3] = 245*(b+p)/(.32+b+p);
     }
     ctx.putImageData(pixels, 0, 0);
@@ -95,30 +96,53 @@ function ink(canvas) {
 
 // Rain waters the patch underneath the pointer. Keep stems and blossom
 // positions on a small pixel grid so they match Sandspiel's garden.
-function garden(canvas) {
+function garden(canvas, terrain) {
   const w = canvas.width = 144;
   const h = canvas.height = Math.round(w*canvas.clientHeight/canvas.clientWidth);
   const ctx = canvas.getContext('2d');
   canvas.style.imageRendering = 'pixelated';
-  const drops = [], plants = new Map();
-  return (x,y) => {
+  const drops = [];
+  const {plants, sand} = terrain;
+  return (x,y,time,tool) => {
     ctx.clearRect(0,0,w,h);
-    for (let n=0; n<3; n++) {
+    const floor = Math.floor(h*.91);
+    if (tool==='Eraser') {
+      for (let i=0;i<w;i++) if (Math.abs(i-x*w)<8) {
+        sand[i] = 0;
+        plants.delete(i);
+      }
+      drops.length = 0;
+    } else for (let n=0; n<3; n++) {
       drops.push({x:clamp(Math.round(x*w + Math.random()*18-9),2,w-3),
-        y:Math.min(y*h,h*.79) + Math.random()*3, speed:1+Math.random()*2});
+        y:Math.min(y*h,h*.79) + Math.random()*3, speed:1+Math.random()*2, tool});
     }
-    ctx.fillStyle = '#168ff5';
     for (let i=drops.length-1;i>=0;i--) {
       const d = drops[i];
       d.y += d.speed;
+      ctx.fillStyle = d.tool==='Sand' ? '#ffbe48' : '#168ff5';
       ctx.fillRect(d.x, Math.floor(d.y),1,3);
-      if (d.y<h*.89) continue;
+      if (d.y<floor-sand[d.x]) continue;
       drops.splice(i,1);
+      if (d.tool==='Sand') {
+        let x = d.x;
+        while (sand[x]>Math.min(sand[x-1]??Infinity,sand[x+1]??Infinity)+1) {
+          x += (sand[x-1]??Infinity)<(sand[x+1]??Infinity) ? -1 : 1;
+        }
+        if (sand[x]<floor*.68) sand[x]++;
+        continue;
+      }
       const col = Math.floor(d.x/6)*6+3;
       plants.set(col, Math.min(6+col%17, (plants.get(col)||0)+1));
     }
+    sand.forEach((height,i)=>{
+      if (!height) return;
+      ctx.fillStyle = i%3 ? '#dd8d48' : '#ffbc4e';
+      ctx.fillRect(i,floor-height,1,height);
+      ctx.fillStyle = '#ffe58a';
+      ctx.fillRect(i,floor-height,1,1);
+    });
     plants.forEach((size,col)=>{
-      const top = Math.floor(h*.91)-size;
+      const top = floor-sand[col]-size;
       ctx.fillStyle = '#1a9151';
       ctx.fillRect(col,top,1,size+1);
       if (size<5) return;
@@ -132,25 +156,62 @@ function garden(canvas) {
   };
 }
 
-function sketch(portal, slug, canvas) {
-  if (slug==='sandspiel') return garden(canvas);
+function sketch(portal, slug, canvas, terrain) {
+  if (slug==='sandspiel') return garden(canvas, terrain);
   const art = portal.firstElementChild;
   const w = canvas.width = 640;
   const h = canvas.height = Math.round(w * portal.clientHeight / portal.clientWidth);
   const ctx = canvas.getContext('2d');
 
-  return (x, y, time) => {
+  return (x, y, time, tool) => {
     const a = x - .5, b = y - .5;
     ctx.clearRect(0,0,w,h);
     switch (slug) {
       case 'hydra-vj':
-        art.querySelectorAll('rect').forEach((r,i) => {
-          r.setAttribute('transform', `rotate(${i*(5+a*6) + time*55}) translate(${b*i*.65} 0)`);
+        art.querySelectorAll('g rect').forEach((r,i) => {
+          const petals = tool==='Petals', tunnel = tool==='Tunnel';
+          const twist = tunnel ? 0 : petals ? 30 : 5+a*6;
+          const turn = tunnel ? a*90 : time*45;
+          const offset = petals ? (50+y*115) : b*i*.65;
+          const size = tunnel ? .8+.4*Math.sin(i*.16-time*3) : 1;
+          r.setAttribute('rx', petals ? 55+i*3 : 8+i*1.2);
+          r.setAttribute('transform', `rotate(${i*twist+turn}) translate(${offset} 0) scale(${size})`);
         });
         break;
       case 'threejs-editor':
         // Project the rings around a tilted torus with per-ring perspective.
         art.querySelector('svg > g:nth-of-type(2)').style.opacity = 0;
+        if (tool==='Cube' || tool==='Pyramid') {
+          const angle = a*4 + time*.35, tilt = b*2+.45;
+          const vertices = [[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]];
+          const faces = [[0,1,2,3]];
+          if (tool==='Cube') {
+            vertices.push(...vertices.map(([x,_,z])=>[x,-1,z]));
+            faces.push([4,5,6,7]);
+          } else vertices.push([0,-1.35,0]);
+          for (let i=0;i<4;i++) {
+            const next = (i+1)%4;
+            faces.push(tool==='Cube' ? [i,next,next+4,i+4] : [i,next,4]);
+          }
+          const points = vertices.map(([x,y,z])=>{
+            const X=x*Math.cos(angle)-z*Math.sin(angle), depth=x*Math.sin(angle)+z*Math.cos(angle);
+            const Y=y*Math.cos(tilt)-depth*Math.sin(tilt), Z=y*Math.sin(tilt)+depth*Math.cos(tilt);
+            const scale = Math.min(w,h)*1.18/(5-Z);
+            return [w/2+X*scale,h*.53+Y*scale,Z];
+          });
+          const depth = face=>face.reduce((sum,i)=>sum+points[i][2],0)/face.length;
+          faces.sort((a,b)=>depth(a)-depth(b)).forEach(face=>{
+            ctx.beginPath();
+            face.forEach(i=>ctx.lineTo(points[i][0],points[i][1]));
+            ctx.closePath();
+            ctx.fillStyle = `hsla(${188+depth(face)*32},85%,58%,.38)`;
+            ctx.fill();
+            ctx.strokeStyle='#befbff';
+            ctx.lineWidth=2.5;
+            ctx.stroke();
+          });
+          break;
+        }
         for (let i=0;i<42;i++) {
           const theta = i*Math.PI/21 + time*.25;
           const pitch = b*2 + .55, roll = a*2;
@@ -170,24 +231,21 @@ function sketch(portal, slug, canvas) {
           ctx.stroke();
         }
         break;
-      case 'hexgl-racer':
-        art.style.transform = `perspective(580px) translate(${a*11}%,${b*8}%) rotateY(${a*35}deg) rotateZ(${a*16}deg) scale(1.14)`;
-        ctx.strokeStyle = '#02abf7aa';
-        ctx.lineWidth = 3;
-        for (let i=0; i<12; i++) {
-          const x0 = ((i*83-time*520)%800 + 800)%800 - 90;
-          const y0 = (i*157)%h;
-          ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0+85,y0-40); ctx.stroke();
-        }
-        break;
     }
   };
 }
 
 const tips = {
   'webgl-fluid':'Stir the ink · Pull it past the edge',
-  sandspiel:'Make it rain to grow flowers', 'hexgl-racer':'Bank the racer',
+  sandspiel:'Make it rain to grow flowers',
   'hydra-vj':'Twist the spiral', 'threejs-editor':'Orbit the mesh'
+};
+
+const toolsByApp = {
+  'webgl-fluid': ['Neon','Ember','Jade'],
+  'hydra-vj': ['Spiral','Petals','Tunnel'],
+  'threejs-editor': ['Torus','Cube','Pyramid'],
+  sandspiel: ['Rain','Sand','Eraser']
 };
 
 // The ink lives on a non-interactive layer beyond the transformed artwork.
@@ -221,13 +279,13 @@ function plume(portal) {
   }
   return {
     track,
-    draw(time, age) {
+    draw(time, age, palette) {
       x += (tx-x)*.45;
       y += (ty-y)*.45;
       const distance = Math.max(0, Math.abs(x-.5)*width-width/2+padX,
         Math.abs(y-.5)*height-height/2+padY);
       const feed = Math.max(0, 1-age/550) * Math.max(0, 1-distance/170);
-      paint(x, y, time, feed);
+      paint(x, y, time, feed, palette);
       canvas.style.opacity = Math.min(1, Math.max(0, (2100-age)/1450));
     },
     dispose() {
@@ -243,21 +301,23 @@ export function interactiveCover(portal, app) {
   const study = setupStudy(portal, slug);
   if (study) return study;
   const fluid = slug === 'webgl-fluid';
+  const terrain = slug === 'sandspiel' ? {plants:new Map(),sand:new Uint8Array(144)} : null;
+  const choices = toolsByApp[slug];
+  let tool = choices?.[0];
   const card = portal.closest('.card');
   const tip = document.createElement('span');
   tip.className = 'preview-hint';
   tip.textContent = tips[slug] || 'Tilt cover';
   portal.append(tip);
   if (fluid) portal.classList.add('ink-cover');
-  let frame, canvas, paint, original, smoke, exit, previous, x, y;
+  let frame, paint, smoke, exit, previous, x, y;
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
     window.removeEventListener('pointermove', follow);
     smoke?.dispose();
-    canvas?.remove();
-    if (original) portal.firstElementChild.replaceWith(original);
-    original = canvas = paint = smoke = null;
+    // Keep the last drawn mesh, garden or video frame on the resting cover.
+    paint = smoke = null;
     card.classList.remove('exploring');
     card.style.removeProperty('--rx');
     card.style.removeProperty('--ry');
@@ -267,8 +327,8 @@ export function interactiveCover(portal, app) {
     const age = exit === null ? 0 : Math.max(0, now-exit);
     if (exit !== null && age >= (fluid ? 2100 : 380)) return stop();
     if (now-previous >= 28) {
-      if (smoke) smoke.draw(now/1000, age);
-      else paint(x, y, now/1000);
+      if (smoke) smoke.draw(now/1000, age, tool);
+      else paint(x, y, now/1000, tool);
       previous = now;
     }
     frame = requestAnimationFrame(render);
@@ -287,30 +347,67 @@ export function interactiveCover(portal, app) {
       window.addEventListener('pointermove', follow);
     }
   }
-  function move(e) {
-    if (reduced.matches || !card.matches('.active:not(.flipped)') || card.closest('.dragging')) return;
+  function move(e, explicit=false) {
+    if ((reduced.matches && !explicit) || !card.matches('.active:not(.flipped)') || card.closest('.dragging')) return;
+    if (!explicit && (e.target?.closest('.cover-tools') || portal.querySelector('.cover-tools:hover'))) return;
     if (exit !== null) window.removeEventListener('pointermove', follow);
     exit = null;
     const r = portal.getBoundingClientRect();
     x = clamp((e.clientX-r.left)/r.width,0,1);
     y = clamp((e.clientY-r.top)/r.height,0,1);
-    if (!canvas && !smoke && slug !== 'tilt') {
+    if (!paint && !smoke && slug !== 'tilt') {
       if (fluid) smoke = plume(portal);
       else {
-        original = portal.firstElementChild.cloneNode(true);
-        canvas = document.createElement('canvas');
+        const canvas = portal.querySelector('canvas') || document.createElement('canvas');
+        canvas.setAttribute('aria-hidden','true');
         portal.append(canvas);
-        paint = sketch(portal, slug, canvas);
+        paint = sketch(portal, slug, canvas, terrain);
       }
       previous = 0;
     }
     smoke?.track(e);
+    if (reduced.matches) {
+      if (smoke) {
+        portal.firstElementChild.style.filter = 'hue-rotate(' + ({Neon:0,Ember:125,Jade:-90})[tool] + 'deg)';
+        stop();
+      } else {
+        const frames = terrain ? 45 : 1;
+        for (let i=0;i<frames;i++) paint(x,y,0,tool);
+      }
+      return;
+    }
     card.classList.add('exploring');
     card.style.setProperty('--rx', (0.5-y)*7 + 'deg');
     card.style.setProperty('--ry', (x-0.5)*10 + 'deg');
     if (!frame && (paint || smoke)) render(performance.now());
   }
-  reduced.addEventListener('change', stop);
+  if (choices) {
+    portal.removeAttribute('aria-hidden');
+    portal.firstElementChild.setAttribute('aria-hidden','true');
+    const bar = document.createElement('div');
+    bar.className = 'cover-tools';
+    bar.onpointerenter = () => leave({type:'toolbar'});
+    portal.append(bar);
+    for (const choice of choices) {
+      const button = document.createElement('button');
+      button.textContent = choice;
+      button.ariaPressed = String(choice===tool);
+      button.onclick = () => {
+        tool = choice;
+        for (const b of bar.children) b.ariaPressed = String(b===button);
+        if (terrain) tip.textContent = {Rain:tips.sandspiel,Sand:'Pour sand to build hills',Eraser:'Sweep to clear a patch'}[tool];
+        const r = portal.getBoundingClientRect();
+        move({clientX:r.left+r.width/2,clientY:r.top+r.height*.53},true);
+        // A button press previews the tool briefly. Moving onto the art takes over.
+        if (!reduced.matches) exit = performance.now() + (fluid ? 400 : 900);
+      };
+      bar.append(button);
+    }
+  }
+  reduced.addEventListener('change', () => {
+    if (fluid) portal.firstElementChild.style.removeProperty('filter');
+    stop();
+  });
   portal.addEventListener('pointerenter', move);
   portal.addEventListener('pointermove', move);
   portal.addEventListener('pointerleave', leave);
